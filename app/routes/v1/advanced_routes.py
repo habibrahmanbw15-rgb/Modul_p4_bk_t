@@ -12,7 +12,7 @@ def get_paginated_products():
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 5, type=int)
     search = request.args.get("search", "", type=str).strip()
-
+    category_id = request.args.get("category_id", type=int)
     if page < 1 or per_page < 1:
         return fail_response(
             {"pagination": "Parameter page dan per_page harus lebih besar dari 0"},
@@ -22,6 +22,9 @@ def get_paginated_products():
     query = Product.query
     if search:
         query = query.filter(Product.name.ilike(f"%{search}%"))
+
+    if category_id:                                           # <<< filter diterapkan
+        query = query.filter(Product.category_id == category_id)
 
     pagination = query.order_by(Product.id.desc()).paginate(
         page=page, per_page=per_page, error_out=False
@@ -51,6 +54,7 @@ def create_product_with_category_transaction():
     category_name = str(data.get("category_name", "")).strip()
     product_name = str(data.get("product_name", "")).strip()
     raw_price = data.get("price")
+    raw_stock = data.get("stock", 0)
 
     errors = {}
     if not category_name:
@@ -60,6 +64,14 @@ def create_product_with_category_transaction():
     if raw_price is None or str(raw_price).strip() == "":
         errors["price"] = "Field price wajib diisi"
 
+    # <<< TAMBAHAN: validasi stok (sebelum cek errors)
+    stock = 0
+    try:
+        stock = int(raw_stock)
+        if stock < 0:
+            errors["stock"] = "Stok tidak boleh negatif"
+    except (TypeError, ValueError):
+        errors["stock"] = "Stok harus berupa bilangan bulat"
     if errors:
         return fail_response(errors, 400)
 
@@ -77,6 +89,7 @@ def create_product_with_category_transaction():
         new_product = Product(
             name=product_name,
             price=price,
+            stock=stock,
             category_id=cat.id,
         )
         db.session.add(new_product)
@@ -90,3 +103,4 @@ def create_product_with_category_transaction():
     except (SQLAlchemyError, ValueError, TypeError) as e:
         db.session.rollback()
         return error_response(f"Transaksi dibatalkan: {e!s}", 500)
+

@@ -35,9 +35,9 @@ class ProductRepository:
             db.session.add(new_item)
             db.session.commit()
             return new_item.id
-        except Exception as e:
+        except Exception:
             db.session.rollback()
-            raise e
+            raise
 
     @staticmethod
     def update_item(item_id, data):
@@ -51,9 +51,9 @@ class ProductRepository:
             item.category_id = int(data.get("category_id", item.category_id))
             db.session.commit()
             return item.to_dict()
-        except Exception as e:
+        except Exception:
             db.session.rollback()
-            raise e
+            raise
 
     @staticmethod
     def delete_item(item_id):
@@ -64,6 +64,31 @@ class ProductRepository:
             db.session.delete(item)
             db.session.commit()
             return True
-        except Exception as e:
+        except Exception:
             db.session.rollback()
-            raise e
+            raise
+
+    @staticmethod
+    def insert_category(name):
+        new_category = Category(name=name)
+        db.session.add(new_category)
+        db.session.commit()
+        return new_category.id
+
+    @staticmethod
+    def update_category(category_id, name):
+        category = Category.query.get(category_id)
+        if not category:
+            return False
+        category.name = name
+        db.session.commit()
+        return True
+
+    @staticmethod
+    def delete_category(category_id):
+        category = Category.query.get(category_id)
+        if not category:
+            return False
+        db.session.delete(category)
+        db.session.commit()
+        return True

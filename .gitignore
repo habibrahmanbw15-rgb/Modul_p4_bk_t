@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Python cache & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & rahasia lokal
+.env
+.env.*
+!.env.example
+
+# Log & IDE
+logs/
+*.log
+.vscode/
+.idea/

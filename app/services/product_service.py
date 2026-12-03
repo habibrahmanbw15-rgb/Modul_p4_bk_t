@@ -36,6 +36,20 @@ class ProductService:
   @staticmethod
   def remove_item(item_id):
     return ProductRepository.delete_item(item_id)
+    
+  @staticmethod
+  def remove_category(category_id):
+      category = ProductRepository.get_category_by_id(category_id)
+      if not category:
+          return "not_found"
+
+      # Cek apakah kategori masih memiliki produk terkait
+      items = ProductRepository.get_all_items()
+      if any(item.get("category_id") == category_id for item in items):
+          return "in_use"
+
+      ProductRepository.delete_category(category_id)
+      return "deleted"
 
   @staticmethod
   def create_item_data(data):
@@ -66,3 +80,23 @@ class ProductService:
 
         # Kembalikan detail barang yang baru saja disimpan
         return ProductRepository.get_item_by_id(new_item_id)
+
+  @staticmethod
+  def create_category_data(data):
+        name = data["name"].strip()
+        existing = ProductRepository.get_all_categories()
+        if any(cat.get("name", "").lower() == name.lower() for cat in existing):
+            raise ValueError(f"Kategori '{name}' sudah terdaftar")
+
+        new_cat_id = ProductRepository.insert_category(name=name)
+        return ProductRepository.get_category_by_id(new_cat_id)
+
+  @staticmethod
+  def update_category_data(category_id, data):
+        existing_cat = ProductRepository.get_category_by_id(category_id)
+        if not existing_cat:
+            return None
+
+        name = data["name"].strip()
+        ProductRepository.update_category(category_id, name=name)
+        return ProductRepository.get_categories_by_id(category_id)

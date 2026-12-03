@@ -52,3 +52,10 @@ class UserRegisterSchema(Schema):
             raise ValidationError(
                 f"Username '{value}' dilindungi sistem dan tidak dapat digunakan."
             )
+
+class UserLoginSchema(Schema):
+    class Meta:
+        unknown = EXCLUDE
+
+    username = fields.Str(required=True)
+    password = fields.Str(required=True, load_only=True)
